@@ -2,6 +2,7 @@
 .terraform/
 *.tfstate
 *.tfstate.*
+.idea/
 
 # Python
 __pycache__/
