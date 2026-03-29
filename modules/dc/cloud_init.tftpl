@@ -1,0 +1,36 @@
+#cloud-config
+ssh_pwauth: True
+chpasswd:
+  list: |
+     root:terraform
+  expire: False
+
+packages:
+  - busybox-extras
+  - python3
+  - net-snmp
+
+write_files:
+  - path: /usr/local/bin/telemetry.py
+    permissions: '0755'
+    content: |
+      ${indent(6, telemetry_script)}
+
+runcmd:
+  # 1. Force directory and script placement
+  - mkdir -p /etc/snmp
+  - chmod +x /usr/local/bin/telemetry.py
+
+  # 2. Install with a forced refresh
+  - apk update
+  - apk add python3 net-snmp
+
+  # 3. OVERWRITE the config (Don't just append)
+  - |
+    echo "rocommunity public" > /etc/snmp/snmpd.conf
+    echo "agentaddress udp:161" >> /etc/snmp/snmpd.conf
+    echo "extend ${telemetry_name} /usr/local/bin/telemetry.py" >> /etc/snmp/snmpd.conf
+
+  # 4. Force the service to enable and start
+  - rc-update add snmpd default
+  - rc-service snmpd restart

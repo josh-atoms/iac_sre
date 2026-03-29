@@ -1,0 +1,11 @@
+[Unit]
+Description=SRE Lab Virtual Network Routing
+After=network.target libvirtd.service virtnetworkd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/sre-network.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
